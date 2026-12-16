@@ -1,69 +1,66 @@
 # PlayMus
 
-Aplicación Flutter para la gestión social de partidas de mus.
+Flutter app for organising games of mus.
 
-## Requisitos previos
+## Requirements
 
 - Flutter 3.19+
 - Dart 3.0+
-- Firebase CLI configurado para el proyecto
-- Node.js (para scripts de utilidades en `tools/`)
+- Firebase CLI configured for your project
+- Node.js (for the helper scripts in `tools/`)
 
-## Configuración del proyecto
+## Project setup
 
-1. Instala dependencias de Flutter:
+1. Install the Flutter dependencies:
    ```bash
    flutter pub get
    ```
-2. Instala dependencias del backend:
+2. Install the backend dependencies:
    ```bash
    cd backend
    dart pub get
    cd ..
    ```
-3. Configura Firebase según tus credenciales (Google Services, etc.).
+3. Configure Firebase with your own credentials (Google Services, etc.).
 
-## Sembrar códigos postales en Firestore
+## Seeding postal codes into Firestore
 
-Para cargar todos los códigos postales posibles de España en la colección `locations` de Firestore:
+To load Spanish postal codes into the Firestore `locations` collection:
 
-1. Instala la dependencia necesaria:
+1. Install the dependencies:
    ```bash
-   npm install firebase-admin
+   npm install firebase-admin csv-parser
    ```
-2. Exporta la variable con tu servicio de cuenta de Firebase:
+2. Export the path to your Firebase service account:
    ```bash
-   export GOOGLE_APPLICATION_CREDENTIALS=/ruta/a/tu/serviceAccount.json
+   export GOOGLE_APPLICATION_CREDENTIALS=/path/to/serviceAccount.json
    ```
-   En Windows PowerShell:
+   On Windows PowerShell:
    ```powershell
-   $env:GOOGLE_APPLICATION_CREDENTIALS="C:\ruta\a\serviceAccount.json"
+   $env:GOOGLE_APPLICATION_CREDENTIALS="C:\path\to\serviceAccount.json"
    ```
-3. Ejecuta el script:
+3. Run the script:
    ```bash
    node tools/seed_postal_codes.js
    ```
-   El script creará los ~52 000 códigos y los almacenará en la colección `locations`, con el campo `code` como ID y contenido del documento.
+   It stores each postal code in the `locations` collection, using `code` as the document ID.
 
-## Ejecutar la app
+## Run the app
 
 ```bash
 flutter run
 ```
 
-## Backend (opcional)
+## Backend (optional)
 
-El backend en `backend/` es un servidor Shelf + SQLite. Para ejecutarlo durante el desarrollo:
+`backend/` is a Shelf + SQLite server. To run it during development:
 
 ```bash
+cd backend
 dart run bin/server.dart
 ```
 
-## Scripts útiles
+## Notes
 
-- `tools/seed_postal_codes.js`: genera y carga los códigos postales en Firestore.
-
-## Notas
-
-- El repositorio de ubicaciones (`LocationRepository`) consulta Firestore. Si la colección `locations` está vacía, no habrá sugerencias de ubicación hasta que se ejecute el script de siembra.
-- Ajusta los permisos de Firestore según tus reglas de seguridad antes de ejecutar el script en producción.
+- `LocationRepository` queries Firestore. If the `locations` collection is empty, there are no location suggestions until you run the seeding script.
+- Adjust your Firestore security rules before running the script in production.
