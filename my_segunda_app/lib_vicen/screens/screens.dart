@@ -1,0 +1,9 @@
+export 'chat_detail_screen.dart';
+export 'comunidad_screen.dart';
+export 'home_screen.dart';
+export 'login_screen.dart';
+export 'pantalla_mapa_screen.dart';
+export 'partidas_screen.dart';
+export 'perfil_screen.dart';
+export 'register_screen.dart';
+export 'torneos_screen.dart';
