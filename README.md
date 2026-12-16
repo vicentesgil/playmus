@@ -1,93 +1,78 @@
-﻿# PlayMus - MVP Flutter + Firebase
+# PlayMus - Flutter + Firebase MVP
 
-PlayMus es un MVP para organizar partidas de mus en el que los jugadores pueden crear y apuntarse a partidas, gestionar su comunidad y chatear con otros usuarios. El frontend esta construido en Flutter y persiste los datos en Firebase (Auth, Firestore y Storage).
+PlayMus is an MVP for organising games of mus, a Spanish card game. Players can create and join matches, manage their community and chat with each other. The front end is built with Flutter and stores its data in Firebase (Auth, Firestore and Storage).
 
-## Estructura del repositorio
+## Repository structure
 
-- `my_segunda_app/`: aplicacion Flutter principal.
-- `backend/`: prototipo de API en Dart que se mantiene como referencia. El cliente actual utiliza Firebase directamente, por lo que no es necesario levantar este servicio para ejecutar la app.
-- `tools/`: scripts auxiliares (por ejemplo, para importar codigos postales).
+- `my_segunda_app/`: main Flutter application.
+- `my_segunda_app/backend/`: Dart API prototype (Shelf + SQLite), kept for reference. The app talks to Firebase directly, so you do not need to run it.
+- `my_segunda_app/tools/`: helper scripts, such as the postal code importer.
 
-## Funcionalidades clave
+## Key features
 
-- Registro e inicio de sesion con email/contrasena y Google Sign-In.
-- Perfil de jugador con foto, datos de contacto y localizacion.
-- Comunidad en tiempo real: amigos, solicitudes, bloqueos y ranking se sincronizan automaticamente gracias a `watchCommunity()`.
-- Gestion de partidas con refresco automatico, filtrado de partidas caducadas (>1h sin completar) y confirmacion de resultados.
-- Chat: mensajes directos entre jugadores y chat dentro de cada partida con nombres y avatares visibles.
-- Subida de imagenes a Firebase Storage con degradado cuando la red devuelve errores (por ejemplo, 429).
+- Sign up and sign in with email/password or Google Sign-In.
+- Player profile with photo, contact details and location.
+- Real-time community: friends, requests, blocks and ranking stay in sync through `watchCommunity()`.
+- Match management with automatic refresh, filtering of expired matches (more than 1h without filling up) and result confirmation.
+- Chat: direct messages between players and a chat inside each match, with names and avatars.
+- Image uploads to Firebase Storage, with graceful fallback when the network returns errors (e.g. 429).
 
-## Requisitos previos
+## Requirements
 
-- Flutter 3.19 o superior.
-- Dart SDK 3.x (incluido en Flutter).
-- Firebase CLI (opcional, para desplegar reglas o utilizar emuladores).
-- Cuenta de Firebase con proyecto configurado para iOS/Android/Web.
+- Flutter 3.19 or later.
+- Dart SDK 3.x (bundled with Flutter).
+- Firebase CLI (optional, to deploy rules or use emulators).
+- A Firebase project configured for iOS/Android/Web.
 
-## Configuracion inicial
+## Setup
 
-1. **Dependencias Flutter**
+1. **Flutter dependencies**
    ```bash
    cd my_segunda_app
    flutter pub get
    ```
 
 2. **Firebase**
-   - Ejecuta `flutterfire configure` o anade manualmente los archivos `google-services.json`, `GoogleService-Info.plist` y `firebase_options.dart` (este ultimo ya esta versionado con valores de ejemplo, actualizalo si tu proyecto cambia de id).
-   - Revisa las reglas en `firestore.rules` y `storage.rules`. Puedes desplegarlas con:
+   - `firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist` and the local database are not included. Run `flutterfire configure` with your own Firebase project before building the app.
+   - Review `firestore.rules` and `storage.rules`, then deploy them:
      ```bash
      firebase deploy --only firestore:rules,storage:rules
      ```
-   - Si prefieres usar emuladores, habilitalos con `firebase emulators:start` y actualiza `ApiClient.baseUrl` en caso de que cambies los endpoints.
+   - To use emulators, run `firebase emulators:start` and update `ApiClient.baseUrl` if you change the endpoints.
 
-3. **Configurar endpoints del cliente**
-   - `my_segunda_app/lib/services/api_client.dart` contiene la logica principal contra Firestore y Firebase Auth.
-   - Para peticiones HTTP directas (`get`, `post`, etc.) no es necesario levantar ningun backend.
+3. **Client**
+   - `my_segunda_app/lib/services/api_client.dart` holds the main logic against Firestore and Firebase Auth.
 
-## Ejecutar la app
+## Run the app
 
 ```bash
 cd my_segunda_app
 flutter run
 ```
 
-- En emuladores o dispositivos fisicos puede ser necesario configurar reglas de red (por ejemplo, usar `10.0.2.2` para acceder a servicios locales).
-- Utiliza `flutter analyze` y `flutter test` para validar cambios antes de subirlos.
+- Emulators and physical devices may need network settings (e.g. `10.0.2.2` to reach local services).
+- Run `flutter analyze` and `flutter test` to validate changes.
 
-## Scripts utiles
+## Postal codes (Firestore)
 
-### Carga de codigos postales (Firestore)
+The app uses the Firestore `locations` collection to suggest where to play.
 
-La aplicacion utiliza la coleccion `locations` de Firestore para sugerir zonas de juego.
-
-1. Descarga un CSV con las columnas `codigo_postal`, `localidad` y `provincia` y guardalo como `my_segunda_app/tools/data/spain_postal_codes.csv`.
-2. Instala dependencias del script:
+1. Put a CSV with the columns `codigo_postal`, `localidad` and `provincia` in `my_segunda_app/tools/data/spain_postal_codes.csv`.
+2. Install the script dependencies:
    ```bash
    cd my_segunda_app
    npm install firebase-admin csv-parser
    ```
-3. Exporta la credencial de Firebase (cuenta de servicio):
-   ```powershell
-   $env:GOOGLE_APPLICATION_CREDENTIALS="C:\ruta\a\serviceAccount.json"
-   ```
-   o en bash:
+3. Point to your Firebase service account:
    ```bash
-   export GOOGLE_APPLICATION_CREDENTIALS="/ruta/a/serviceAccount.json"
+   export GOOGLE_APPLICATION_CREDENTIALS="/path/to/serviceAccount.json"
    ```
-4. Ejecuta el seeder:
+4. Run the seeder:
    ```bash
    node tools/seed_postal_codes.js
    ```
 
-Los documentos generados siguen la forma `{code, name, names[], province, keywords[]}` y permiten buscar por codigo o por nombre desde la app.
+## Notes
 
-## Notas y buenas practicas
-
-- Las partidas se refrescan automaticamente mediante streams (`watchMatches`) y se ocultan si llevan mas de una hora sin confirmacion completa.
-- La comunidad se sincroniza en tiempo real; no es necesario forzar recargas tras aceptar/denegar solicitudes.
-- Las imagenes usan `errorBuilder` para mostrar iconos o iniciales cuando el proveedor devuelve un error HTTP (p. ej. 429 de Google Photos).
-- Antes de desplegar a produccion, revisa limites de seguridad (rate limit, tamanos de ficheros, limpieza de chats) y considera mover la logica a Cloud Functions o un backend dedicado si necesitas reglas complejas.
-
-## Firebase configuration
-
-`firebase_options.dart`, `google-services.json` and the local database are not included. Run `flutterfire configure` with your own Firebase project before building the app.
+- Matches refresh through streams (`watchMatches`).
+- Before going to production, review security limits (rate limiting, file sizes, chat clean-up) and consider moving logic to Cloud Functions or a dedicated backend.
