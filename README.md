@@ -4,9 +4,9 @@ PlayMus is an MVP for organising games of mus, a Spanish card game. Players can 
 
 ## Repository structure
 
-- `my_segunda_app/`: main Flutter application.
-- `my_segunda_app/backend/`: Dart API prototype (Shelf + SQLite), kept for reference. The app talks to Firebase directly, so you do not need to run it.
-- `my_segunda_app/tools/`: helper scripts, such as the postal code importer.
+- `app/`: main Flutter application.
+- `app/backend/`: Dart API prototype (Shelf + SQLite), kept for reference. The app talks to Firebase directly, so you do not need to run it.
+- `app/tools/`: helper scripts, such as the postal code importer.
 
 ## Key features
 
@@ -28,7 +28,7 @@ PlayMus is an MVP for organising games of mus, a Spanish card game. Players can 
 
 1. **Flutter dependencies**
    ```bash
-   cd my_segunda_app
+   cd app
    flutter pub get
    ```
 
@@ -41,12 +41,12 @@ PlayMus is an MVP for organising games of mus, a Spanish card game. Players can 
    - To use emulators, run `firebase emulators:start` and update `ApiClient.baseUrl` if you change the endpoints.
 
 3. **Client**
-   - `my_segunda_app/lib/services/api_client.dart` holds the main logic against Firestore and Firebase Auth.
+   - `app/lib/services/api_client.dart` holds the main logic against Firestore and Firebase Auth.
 
 ## Run the app
 
 ```bash
-cd my_segunda_app
+cd app
 flutter run
 ```
 
@@ -57,10 +57,10 @@ flutter run
 
 The app uses the Firestore `locations` collection to suggest where to play.
 
-1. Put a CSV with the columns `codigo_postal`, `localidad` and `provincia` in `my_segunda_app/tools/data/spain_postal_codes.csv`.
+1. Put a CSV with the columns `codigo_postal`, `localidad` and `provincia` in `app/tools/data/spain_postal_codes.csv`.
 2. Install the script dependencies:
    ```bash
-   cd my_segunda_app
+   cd app
    npm install firebase-admin csv-parser
    ```
 3. Point to your Firebase service account:
