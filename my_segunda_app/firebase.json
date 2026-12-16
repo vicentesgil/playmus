@@ -1,0 +1,28 @@
+{
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "playmus-c27ea",
+                    "appId": "1:160108891589:android:f9e9cc3e079b4525f98fac",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "playmus-c27ea",
+                    "configurations": {
+                        "android": "1:160108891589:android:f9e9cc3e079b4525f98fac",
+                        "ios": "1:160108891589:ios:b4c48d120c28d74af98fac",
+                        "macos": "1:160108891589:ios:b4c48d120c28d74af98fac",
+                        "web": "1:160108891589:web:b86d6b41bba8740ef98fac",
+                        "windows": "1:160108891589:web:5a0aa49c8279fd77f98fac"
+                    }
+                }
+            }
+        }
+    },
+    "storage": {
+        "rules": "storage.rules"
+    }
+}
